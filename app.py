@@ -7,6 +7,7 @@ st.title("Landed")
 st.write("Find your neighborhood in a new city.")
 
 df = pd.read_csv("data/areas.csv")
+df["tract"] = df["NAME"].str.split(";").str[0].str.replace("Census ", "")
 
 area = st.selectbox("Where are you moving?", sorted(df["area"].unique()))
 
@@ -27,7 +28,7 @@ results = score_areas(df[df["area"] == area], weights, target_age)
 st.subheader("Your top matches")
 st.dataframe(
     results[
-        ["NAME", "score", "median_rent", "metro", "restaurants", "nightlife", "grocery"]
+        ["neighborhood", "tract", "score", "median_rent", "metro", "restaurants", "nightlife", "grocery"]
     ].head(15),
     hide_index=True,
 )

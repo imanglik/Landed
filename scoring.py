@@ -1,5 +1,7 @@
 import pandas as pd
 
+AMENITIES = ["nightlife", "restaurants", "grocery", "metro"]
+
 
 def normalize(series, higher_is_better=True):
     """Scale a column to 0-1. Missing values get a neutral 0.5."""
@@ -19,6 +21,8 @@ def score_areas(df, weights, target_age):
     scored["income"] = normalize(scored["median_income"])
     age_gap = (scored["median_age"] - target_age).abs()
     scored["age_match"] = normalize(age_gap, higher_is_better=False)
+    for amenity in AMENITIES:
+        scored[amenity + "_score"] = normalize(scored[amenity])
 
     total_weight = sum(weights.values())
     if total_weight == 0:

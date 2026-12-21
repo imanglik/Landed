@@ -31,3 +31,6 @@ st.dataframe(
     ].head(15),
     hide_index=True,
 )
+
+st.subheader("Where they are")
+st.map(results.head(15), latitude="lat", longitude="lon")

@@ -9,29 +9,35 @@ st.write("Find your neighborhood in a new city.")
 df = pd.read_csv("data/areas.csv")
 df["tract"] = df["NAME"].str.split(";").str[0].str.replace("Census ", "")
 
-area = st.selectbox("Where are you moving?", sorted(df["area"].unique()))
+area = st.sidebar.selectbox("Where are you moving?", sorted(df["area"].unique()))
 
-st.subheader("What matters to you?")
+st.sidebar.subheader("What matters to you?")
 weights = {
-    "affordability": st.slider("Low rent", 0, 10, 7),
-    "metro_score": st.slider("Close to the Metro", 0, 10, 7),
-    "restaurants_score": st.slider("Restaurants and cafes", 0, 10, 5),
-    "nightlife_score": st.slider("Bars and nightlife", 0, 10, 5),
-    "grocery_score": st.slider("Grocery stores nearby", 0, 10, 5),
-    "age_match": st.slider("Neighbors around my age", 0, 10, 3),
-    "income": st.slider("Higher-income area", 0, 10, 0),
+    "affordability": st.sidebar.slider("Low rent", 0, 10, 7),
+    "metro_score": st.sidebar.slider("Close to the Metro", 0, 10, 7),
+    "restaurants_score": st.sidebar.slider("Restaurants and cafes", 0, 10, 5),
+    "nightlife_score": st.sidebar.slider("Bars and nightlife", 0, 10, 5),
+    "grocery_score": st.sidebar.slider("Grocery stores nearby", 0, 10, 5),
+    "age_match": st.sidebar.slider("Neighbors around my age", 0, 10, 3),
+    "income": st.sidebar.slider("Higher-income area", 0, 10, 0),
 }
-target_age = st.number_input("Your age", 18, 90, 27)
+target_age = st.sidebar.number_input("Your age", 18, 90, 27)
 
 results = score_areas(df[df["area"] == area], weights, target_age)
 
 st.subheader("Your top matches")
-st.dataframe(
-    results[
-        ["neighborhood", "tract", "score", "median_rent", "metro", "restaurants", "nightlife", "grocery"]
-    ].head(15),
-    hide_index=True,
-)
+columns = {
+    "neighborhood": "Neighborhood",
+    "tract": "Tract",
+    "score": "Match score",
+    "median_rent": "Median rent ($)",
+    "metro": "Metro stations",
+    "restaurants": "Restaurants",
+    "nightlife": "Bars",
+    "grocery": "Grocery stores",
+}
+table = results[list(columns.keys())].head(15).rename(columns=columns)
+st.dataframe(table, hide_index=True)
 
 st.subheader("Where they are")
 st.map(results.head(15), latitude="lat", longitude="lon")

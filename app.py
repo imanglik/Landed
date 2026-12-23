@@ -35,3 +35,19 @@ st.dataframe(
 
 st.subheader("Where they are")
 st.map(results.head(15), latitude="lat", longitude="lon")
+
+st.subheader("Why it ranked here")
+choice = st.selectbox("Pick an area", results.head(15)["tract"])
+picked = results[results["tract"] == choice]
+labels = {
+    "affordability": "Low rent",
+    "metro_score": "Metro",
+    "restaurants_score": "Restaurants",
+    "nightlife_score": "Nightlife",
+    "grocery_score": "Grocery",
+    "age_match": "Age match",
+    "income": "Income",
+}
+factors = list(weights.keys())
+breakdown = picked[factors].iloc[0].rename(labels)
+st.bar_chart(breakdown, horizontal=True)
